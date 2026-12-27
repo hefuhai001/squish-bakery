@@ -80,7 +80,7 @@ python -m http.server 8000 -d public
 docker compose up -d
 ```
 
-然后打开 `http://localhost:8080` 就能玩。`docker-compose.yml` 会把 `nginx.conf` 和页面文件只读挂载进 `nginx:1.30-alpine` 容器，改完代码刷新页面就能看到效果。想换端口的话，改一下 `docker-compose.yml` 里的 `"8080:80"` 即可；玩完用 `docker compose down` 收工。
+然后打开 `http://localhost:8080` 就能玩。`docker-compose.yml` 会把 `nginx.conf` 和整个 `public/` 目录只读挂载进 `nginx:1.30-alpine` 容器，以后往 `public/` 里加文件不用再改配置，改完代码刷新页面就能看到效果。容器同时接入已有的外部网络 `webnet`（`external: true`，compose 不会创建或删除它），方便和其他服务互通。想换端口的话，改一下 `docker-compose.yml` 里的 `"8080:80"` 即可；玩完用 `docker compose down` 收工。
 
 > 小提示：浏览器规定用户交互之后才允许播放声音，所以第一次点击或触摸之后音效才会响起来。
 
