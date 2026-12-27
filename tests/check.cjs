@@ -47,6 +47,9 @@ await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:3
  const first=pieces.broken;pieces.bite(340,430,150,800);pieces.render(ctx,1200);
  reset();return first&&!pieces.broken;
 })`);console.log('fracture/reset per pastry',results);if(!results.every(Boolean))throw Error('fracture failed');
+await size(1280,800);await run('shareBtn.click()');await wait(600);await snap('share-modal');
+fs.writeFileSync(path.join(__dirname,'share.png'),Buffer.from((await run('poster.toDataURL("image/png")')).split(',')[1],'base64'));
+console.log('share poster',await run('[!shareModal.hidden,poster.width,poster.height]'));await run('closeShare.click()');await wait(200);
 await size(1200,550);
 await run(`document.body.innerHTML='';document.body.style='display:flex;flex-wrap:wrap;justify-content:center;background:#ffe1bf';for(let i=0;i<materials.length;i++){let tile=bake(i,560);tile.style='width:375px;height:375px;filter:drop-shadow(4px 9px 5px #8f401e38)';document.body.append(tile)}`);
 await size(1200,755);await snap('models');

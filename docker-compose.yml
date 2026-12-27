@@ -13,6 +13,8 @@ services:
       - ./bakery.js:/usr/share/nginx/html/bakery.js:ro
       - ./fracture.js:/usr/share/nginx/html/fracture.js:ro
       - ./game.js:/usr/share/nginx/html/game.js:ro
+      - ./qr.js:/usr/share/nginx/html/qr.js:ro
+      - ./share.js:/usr/share/nginx/html/share.js:ro
     restart: unless-stopped
     networks:
       - webnet
