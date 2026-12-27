@@ -14,3 +14,9 @@ services:
       - ./fracture.js:/usr/share/nginx/html/fracture.js:ro
       - ./game.js:/usr/share/nginx/html/game.js:ro
     restart: unless-stopped
+    networks:
+      - webnet
+
+networks:
+  webnet:
+    external: true
