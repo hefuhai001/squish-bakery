@@ -80,7 +80,7 @@ python -m http.server 8000 -d public
 docker compose up -d
 ```
 
-然后打开 `http://localhost:8080` 就能玩。`docker-compose.yml` 会把 `nginx.conf` 和整个 `public/` 目录只读挂载进 `nginx:1.30-alpine` 容器，以后往 `public/` 里加文件不用再改配置，改完代码刷新页面就能看到效果。容器同时接入已有的外部网络 `webnet`（`external: true`，compose 不会创建或删除它），方便和其他服务互通。想换端口的话，改一下 `docker-compose.yml` 里的 `"8080:80"` 即可；玩完用 `docker compose down` 收工。
+`docker-compose.yml` 会把 `nginx.conf` 和整个 `public/` 目录只读挂载进 `nginx:1.30-alpine` 容器，以后往 `public/` 里加文件不用再改配置，改完代码刷新页面就能看到效果。容器只 `expose` 80 端口、不做宿主机端口映射，并接入已有的外部网络 `webnet`（`external: true`，compose 不会创建或删除它），由同一网络里的反向代理转发访问即可。玩完用 `docker compose down` 收工。
 
 > 小提示：浏览器规定用户交互之后才允许播放声音，所以第一次点击或触摸之后音效才会响起来。
 
@@ -98,7 +98,7 @@ public/         纯静态站点根目录，整个目录直接挂载给 nginx
   qr.js           零依赖二维码生成（字节模式、M 级纠错、版本 1-10）
   share.js        分享海报绘制、保存与系统分享
 nginx.conf      nginx 站点配置（gzip、静态资源缓存）
-docker-compose.yml  一键启动配置：nginx:1.30-alpine 挂载运行，默认映射到 8080 端口
+docker-compose.yml  一键启动配置：nginx:1.30-alpine 挂载运行，expose 80 并接入 webnet
 tests/          基于 Chrome DevTools 协议的自动化检查，以及截图/音频产物
 ```
 
