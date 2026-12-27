@@ -64,13 +64,13 @@ python -m http.server 8000
 
 ### 用 Docker 一键运行
 
-如果机器上装了 Docker，也可以让 nginx 帮你把页面跑起来：
+如果机器上装了 Docker，也可以直接用 nginx 镜像把页面跑起来，不需要构建镜像：
 
 ```bash
-docker compose up -d --build
+docker compose up -d
 ```
 
-然后打开 `http://localhost:8080` 就能玩。想换端口的话，改一下 `docker-compose.yml` 里的 `"8080:80"` 即可；玩完用 `docker compose down` 收工。
+然后打开 `http://localhost:8080` 就能玩。`docker-compose.yml` 会把 `nginx.conf` 和页面文件只读挂载进 `nginx:1.30-alpine` 容器，改完代码刷新页面就能看到效果。想换端口的话，改一下 `docker-compose.yml` 里的 `"8080:80"` 即可；玩完用 `docker compose down` 收工。
 
 > 小提示：浏览器规定用户交互之后才允许播放声音，所以第一次点击或触摸之后音效才会响起来。
 
@@ -85,9 +85,8 @@ lighting.js     基于模糊高度场的烘焙光照（pastryLight）
 fracture.js     不规则 Voronoi 碎裂、碎块飞散与碎屑粒子
 game.js         主循环：输入处理、软体变形、音效触发、UI 交互
 tests/          基于 Chrome DevTools 协议的自动化检查，以及截图/音频产物
-Dockerfile      基于 nginx:alpine 的静态站点镜像
 nginx.conf      nginx 站点配置（gzip、静态资源缓存）
-docker-compose.yml  一键启动配置，默认映射到 8080 端口
+docker-compose.yml  一键启动配置：nginx:1.30-alpine 挂载运行，默认映射到 8080 端口
 ```
 
 ## 实现上的一些想法
