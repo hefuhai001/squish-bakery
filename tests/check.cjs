@@ -9,7 +9,7 @@ const [page]=await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();co
 const send=(method,params={})=>new Promise(resolve=>{map.set(++id,resolve);ws.send(JSON.stringify({id,method,params}))});
 const run=async expression=>(await send('Runtime.evaluate',{expression,returnByValue:true,userGesture:true})).result.value;
 const size=(width,height)=>send('Emulation.setDeviceMetricsOverride',{width,height,mobile:false,deviceScaleFactor:1});const snap=async name=>fs.writeFileSync(path.join(__dirname,name+'.png'),Buffer.from((await send('Page.captureScreenshot')).data,'base64'));
-await send('Runtime.enable');await size(1280,800);await send('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../index.html')).href});await wait(1450);await snap('desktop');
+await send('Runtime.enable');await size(1280,800);await send('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../public/index.html')).href});await wait(1450);await snap('desktop');
 let mouse=(type,x,y)=>send('Input.dispatchMouseEvent',{type,x,y,button:'left',clickCount:1});await mouse('mousePressed',640,340);await wait(180);await mouse('mouseMoved',690,355);await wait(55);console.log(await run('[touches.size,audio?.state,velocity,dents[0]?.depth]'));await snap('pressed');await mouse('mouseReleased',690,355);await wait(1100);console.log(await run('[dents.length,raf,model.style.transform]'));
 await snap('broken');console.log('broken after release',await run('pieces.broken'));
 await run('resetBtn.click()');await wait(360);console.log('reset',await run('!pieces.broken'));

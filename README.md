@@ -60,14 +60,14 @@
 
 ## 运行
 
-不需要安装任何东西，直接用浏览器打开 `index.html` 就能玩（Chrome、Edge、Safari 等现代浏览器都可以）。
+不需要安装任何东西，直接用浏览器打开 `public/index.html` 就能玩（Chrome、Edge、Safari 等现代浏览器都可以）。
 
 如果想用本地服务器，也很简单：
 
 ```bash
 # 任选其一
-npx serve .
-python -m http.server 8000
+npx serve public
+python -m http.server 8000 -d public
 ```
 
 然后打开 `http://localhost:8000`。
@@ -87,18 +87,19 @@ docker compose up -d
 ## 项目结构
 
 ```
-index.html      页面结构与图标（内联 SVG）
-style.css       布局与响应式样式（含手机竖屏、横屏矮屏适配）
-materials.js    六种甜点的材质参数、音色配置与 Web Audio 合成
-bakery.js       甜点插画绘制（bake(kind, size) 生成高分辨率画布）
-lighting.js     基于模糊高度场的烘焙光照（pastryLight）
-fracture.js     不规则 Voronoi 碎裂、碎块飞散与碎屑粒子
-game.js         主循环：输入处理、软体变形、音效触发、UI 交互
-qr.js           零依赖二维码生成（字节模式、M 级纠错、版本 1-10）
-share.js        分享海报绘制、保存与系统分享
-tests/          基于 Chrome DevTools 协议的自动化检查，以及截图/音频产物
+public/         纯静态站点根目录，整个目录直接挂载给 nginx
+  index.html      页面结构、图标与分享弹窗（内联 SVG）
+  style.css       布局与响应式样式（含手机竖屏、横屏矮屏适配）
+  materials.js    六种甜点的材质参数、音色配置与 Web Audio 合成
+  bakery.js       甜点插画绘制（bake(kind, size) 生成高分辨率画布）
+  lighting.js     基于模糊高度场的烘焙光照（pastryLight）
+  fracture.js     不规则 Voronoi 碎裂、碎块飞散与碎屑粒子
+  game.js         主循环：输入处理、软体变形、音效触发、UI 交互
+  qr.js           零依赖二维码生成（字节模式、M 级纠错、版本 1-10）
+  share.js        分享海报绘制、保存与系统分享
 nginx.conf      nginx 站点配置（gzip、静态资源缓存）
 docker-compose.yml  一键启动配置：nginx:1.30-alpine 挂载运行，默认映射到 8080 端口
+tests/          基于 Chrome DevTools 协议的自动化检查，以及截图/音频产物
 ```
 
 ## 实现上的一些想法
