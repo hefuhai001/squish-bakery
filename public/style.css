@@ -10,7 +10,8 @@ nav small{font-size:12px;font-weight:500;color:#97664a;margin-top:3px}
 @media(max-height:600px){nav small{display:none}}
 @media(max-width:680px) and (orientation:portrait){nav button{min-width:0;flex:1;font-size:clamp(10px,2.8vw,13px)}nav small{font-size:clamp(9px,2.45vw,11px)}}
 @media(max-height:500px) and (orientation:landscape){nav canvas{width:min(34px,9vh)}nav button{min-height:0}}
-#shareBtn{gap:8px;font-size:15px;padding:0 16px}
+#shareBtn,#tipBtn{gap:8px;font-size:15px;padding:0 16px}
+#tipBtn svg{fill:#ffb3a3;stroke:#e06b58}
 .modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:#663c2973;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .modal[hidden]{display:none}
 .sheet{display:flex;flex-direction:column;align-items:center;gap:14px;max-height:96vh;padding:18px 20px 20px;border-radius:28px;background:#fffaf0;box-shadow:0 18px 50px #5c2f1a55;animation:sheet-in .22s ease-out}
@@ -19,6 +20,11 @@ nav small{font-size:12px;font-weight:500;color:#97664a;margin-top:3px}
 #poster{display:block;width:auto;max-width:100%;max-height:68vh;border-radius:20px;box-shadow:0 8px 24px #8f401e33}
 .share-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .share-actions button{height:44px;padding:0 22px;font-size:15px}
-.share-actions .primary{background:#ffebc7;border-color:#ffd397;box-shadow:0 3px #f5cd95;color:#994f22}
-@media(max-width:680px){#shareBtn{font-size:12px;padding:0 9px;gap:4px}#poster{max-height:62vh}.sheet{padding:14px 14px 16px;border-radius:22px;gap:10px}.sheet h2{font-size:17px}.share-actions button{height:40px;padding:0 16px;font-size:14px}}
+
+.tip-sheet{width:min(360px,100%)}
+.tip-qr{width:min(280px,68vw);max-height:52vh;aspect-ratio:1;overflow:hidden;border-radius:20px;background:#fff;box-shadow:0 8px 24px #8f401e33}
+.tip-text{margin:0;text-align:center;font-size:14px;line-height:1.7;color:#97664a}
+#tipQr{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.34)}
+.tip-close{height:44px;padding:0 28px;font-size:15px;background:#ffebc7;border-color:#ffd397;box-shadow:0 3px #f5cd95;color:#994f22}
+@media(max-width:680px){#shareBtn,#tipBtn{font-size:12px;padding:0 9px;gap:4px}#shareBtn span,#tipBtn span{display:none}#poster{max-height:62vh}.sheet{padding:14px 14px 16px;border-radius:22px;gap:10px}.sheet h2{font-size:17px}.share-actions button,.tip-close{height:40px;padding:0 16px;font-size:14px}.tip-text{font-size:13px}}
 @media(max-height:500px) and (orientation:landscape){#poster{max-height:58vh}.sheet h2{display:none}}

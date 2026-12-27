@@ -50,6 +50,8 @@ await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:3
 await size(1280,800);await run('shareBtn.click()');await wait(600);await snap('share-modal');
 fs.writeFileSync(path.join(__dirname,'share.png'),Buffer.from((await run('poster.toDataURL("image/png")')).split(',')[1],'base64'));
 console.log('share poster',await run('[!shareModal.hidden,poster.width,poster.height]'));await run('closeShare.click()');await wait(200);
+await run('tipBtn.click()');await wait(400);await snap('tip-modal');
+console.log('tip modal',await run('[!tipModal.hidden,tipQr.complete,tipQr.naturalWidth]'));await run('closeTip.click()');await wait(200);
 await size(1200,550);
 await run(`document.body.innerHTML='';document.body.style='display:flex;flex-wrap:wrap;justify-content:center;background:#ffe1bf';for(let i=0;i<materials.length;i++){let tile=bake(i,560);tile.style='width:375px;height:375px;filter:drop-shadow(4px 9px 5px #8f401e38)';document.body.append(tile)}`);
 await size(1200,755);await snap('models');
