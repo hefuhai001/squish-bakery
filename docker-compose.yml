@@ -1,0 +1,8 @@
+services:
+  bakery:
+    build: .
+    image: squish-bakery:latest
+    container_name: squish-bakery
+    ports:
+      - "8080:80"
+    restart: unless-stopped

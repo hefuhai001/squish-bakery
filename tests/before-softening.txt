@@ -1,0 +1,99 @@
+'use strict';
+// The shape, fracture response and sound share a material, in bakery.js order.
+const materials = [
+  {name:'猫咪吐司', label:'松软海绵', type:'foam',
+   radius:216, depth:.75, drag:.85, attack:78, decay:175, hold:310, slide:46, scatter:1},
+  {name:'草莓蛋糕', label:'绵密奶油', type:'cream',
+   radius:185, depth:.96, drag:1.15, attack:105, decay:220, hold:390, slide:62, scatter:.55},
+  {name:'可颂面包', label:'酥脆千层', type:'flake',
+   radius:152, depth:.38, drag:.42, attack:32, decay:105, hold:210, slide:32, scatter:1.38},
+  {name:'甜甜圈', label:'脆糖软心', type:'glaze',
+   radius:191, depth:.62, drag:.73, attack:55, decay:138, hold:285, slide:52, scatter:.92},
+  {name:'焦糖布丁', label:'水润果冻', type:'jelly',
+   radius:260, depth:.9, drag:1.28, attack:65, decay:134, hold:490, slide:84, scatter:1.08},
+  {name:'曲奇饼干', label:'干脆硬壳', type:'cookie',
+   radius:120,depth:.15,drag:.16,attack:28,decay:94,hold:195,slide:27,scatter:1.25}
+];
+
+// A single continuous friction voice follows the hand. Each material uses a
+// different resonant profile; moving the pointer never schedules one-shots.
+function makeRub(ac, output, noise, type) {
+  const profiles={
+    foam:   [590, .55, .32, .10, 1.4],
+    cream:  [365, 5.4, .94, .45, 2.1],
+    flake:  [2050, .85, .155, .27, 8.6],
+    glaze:  [810, 2.3, .29, .22, 3.9],
+    jelly:  [225, 8, 1.05, .35, 2.8],
+    cookie: [3150, 1.2, .095, .13, 6.1]
+  };
+  const [hz,q,level,depth,rate]=profiles[type];
+  const src=ac.createBufferSource(), band=ac.createBiquadFilter(), gain=ac.createGain();
+  src.buffer=noise;src.loop=true;
+  gain.gain.value=0;band.type='bandpass';band.frequency.value=hz;band.Q.value=q;
+  src.connect(band).connect(gain).connect(output);
+  const mods=[rate,rate*.61].map((f,i)=>{
+    const osc=ac.createOscillator(), amt=ac.createGain();
+    osc.frequency.value=f;amt.gain.value=hz*depth*(i?.34:.66);
+    osc.connect(amt).connect(band.frequency);osc.start();return osc;
+  });
+  src.start();
+  return {
+    set(speed,t=ac.currentTime){
+      gain.gain.setTargetAtTime(speed*level,t,speed?.055:.045);
+      band.frequency.setTargetAtTime(hz*(.78+speed*.5),t,.08);
+    },
+    dispose(){this.set(0);for(const node of [src,...mods])node.stop(ac.currentTime+.18)}
+  };
+}
+
+// Each phrase is one physical gesture, not a train of impulse sounds.
+function playTexture(ac, output, noise, type, event, at=ac.currentTime) {
+  const up=event==='release', split=event==='break';
+  const pitch=.95+Math.random()*.1;
+  function sweep(curve,duration,level,q,delay=0,attack=.24){
+    const start=at+delay, gain=ac.createGain();
+    const src=q?ac.createBufferSource():ac.createOscillator();
+    let freq;
+    if(q){
+      const band=ac.createBiquadFilter();band.type='bandpass';band.Q.value=q;
+      src.buffer=noise;src.connect(band).connect(gain);freq=band.frequency;
+    }else{src.connect(gain);freq=src.frequency}
+    freq.setValueAtTime(curve[0]*pitch,start);
+    for(let i=1;i<curve.length;i++)freq.exponentialRampToValueAtTime(curve[i]*pitch,start+duration*i/(curve.length-1));
+    gain.gain.setValueAtTime(0,start);
+    gain.gain.linearRampToValueAtTime(level,start+duration*attack);
+    gain.gain.linearRampToValueAtTime(level*.56,start+duration*(attack+.26));
+    gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+    gain.connect(output);
+    if(q)src.start(start,Math.random()*1.9);else src.start(start);
+    src.stop(start+duration+.003);
+  }
+  switch(type){
+    case 'cream': // two sliding, wet resonances; suction stretches on lift
+      sweep(up?[240,320,650,990]:[590,270,410,175],up?.44:.48,.84,4.2);
+      sweep(up?[430,560,1130]:[920,440,680,370],.38,.37,3.1,.034);
+      sweep(up?[98,127,210,260]:[160,108,135,82],.37,.046,0,.018);
+      break;
+    case 'foam': // soft, broadband breath, no click
+      sweep(up?[340,640,850]:[920,510,205],up?.43:.5,.38,.6);
+      break;
+    case 'flake': // dry paper-like rustle across a broad band
+      sweep(up?[1200,2500]:[2900,1550,2550,840],split?.36:.23,up?.083:.165,.74);
+      if(split)sweep([4300,1800,3050,1350],.26,.136,1.25,.043);
+      break;
+    case 'glaze': // tacky stretch and a short grainy sugar scrape
+      sweep(up?[310,510,870,430]:[820,370,250],.29,.58,2.7);
+      if(split)sweep([3300,1470],.136,.19,1.3,0,.13);
+      break;
+    case 'jelly': // damped elastic wobble
+      sweep(up?[135,310,165,215,150]:[215,99,156,89,127],.39,.094,0,0,.15);
+      sweep(up?[220,670,380]:[510,190,320],.31,.62,5);
+      break;
+    case 'cookie': // one sharp fracture and a short granular tail, no bass boom
+      if(split){
+        sweep([4100,1870],.063,.42,1.05,0,.048);
+        sweep([1570,810],.115,.26,1.65,.006,.09);
+        sweep([2950,1440],.24,.103,.83,.022);
+      }else sweep([1800,1080],.12,up?.052:.092,1.1);
+  }
+}
